@@ -23,9 +23,13 @@ Sqoop export to copy data back to mysql table created in last step (source - hiv
 
 #### Solution:
 
+* Sqoop Import:
+
 sqoop import -Dorg.apache.sqoop.splitter.allow_text_splitter=true --connect jdbc:mysql://nn01.itversity.com/nyse --username nyse_ro --password itversity --table stocks_eod --hive-import --hive-table shubhaprasadsamal.stocks_eod --fields-terminated-by '|' --lines-terminated-by '\n'
 
 hadoop fs -ls /apps/hive/warehouse/shubhaprasadsamal.db/stocks_eod/part
+
+* connect to Hive 
 
 Hive
 
@@ -36,5 +40,28 @@ select stockticker, substr(tradedate, 1, 7) trademonth,
 sum(volume) monthly_volume
 from stocks_eod
 group by stockticker, substr(tradedate, 1, 7);
-Query ID = shubhaprasadsamal_20171102125759_e6beb780-fcb9-4afe-b2f2-a16b
+
+
+* Connect to MySQL and create a table to where we want to export:
+
+mysql -u nyse_ro -h nn01.itversity.com -p
+
+mysql> use nyse_export;
+
+mysql> create table stocks_revenue_monthly_shitu as select * from stocks_revenue_monthly_mahesh where 1=2;
+
+mysql> describe stocks_revenue_monthly_shitu;
+
+
+* Sqoop Export:
+
+
+sqoop export --connect jdbc:mysql://nn01.itversity.com/nyse_export --username nyse_ro --password itversity --table stocks_revenue_monthly_shitu --export-dir /apps/hive/warehouse/shubhaprasadsamal/stocks_revenue_monthly
+
+sqoop export --connect jdbc:mysql://nn01.itversity.com/nyse_export --username nyse_ro --password itversity --table stocks_revenue_monthly_shitu --export-dir /apps/hive/warehouse/shubhaprasadsamal.db/stocks_revenue_monthly
+
+sqoop export --connect jdbc:mysql://nn01.itversity.com/nyse_export --username nyse_ro --password itversity --table stocks_revenue_monthly_shitu --export-dir /apps/hive/warehouse/shubhaprasadsamal.db/stocks_revenue_monthly --input-fields-terminated-by '\001'
+
+
+
 
