@@ -61,10 +61,13 @@ sqoop export --connect jdbc:mysql://nn01.itversity.com/nyse_export --username ny
 
 #### Solution - 2 :
 
+* Sqoop Import:
 
 sqoop import -Dorg.apache.sqoop.splitter.allow_text_splitter=true --connect jdbc:mysql://nn01.itversity.com/nyse --username nyse_ro --password itversity --table stocks_eod --hive-import --hive-table shubhaprasadsamal.stocks_eod --mysql-delimiters
 
 hadoop fs -tail /apps/hive/warehouse/shubhaprasadsamal.db/stocks_eod/part-m-00000
+
+* connect to Hive
 
 Hive
 
@@ -80,6 +83,7 @@ sum(volume) monthly_volume
 from stocks_eod
 group by stockticker, substr(tradedate, 1, 7);
 
+* Connect to MySQL and create a table to where we want to export:
 
 create table stocks_revenue_monthly_Shitansu
 (
@@ -88,6 +92,7 @@ trademonth varchar (15),
 monthly_volume bigint(25)
 );
 
+* Sqoop Export:
 
 sqoop export --connect jdbc:mysql://nn01.itversity.com/nyse_export --username nyse_ro --password itversity --table stocks_revenue_monthly_Shitansu --export-dir /apps/hive/warehouse/shubhaprasadsamal.db/stocks_revenue_monthly --mysql-delimiters
 
